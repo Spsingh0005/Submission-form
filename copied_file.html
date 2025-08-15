@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frontend Mentor | Contact form</title>
+    <style>
+      body {
+        background-color: #e0f1e7;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+      .container {
+        width: 50%;
+        margin: 3rem auto;
+        background-color: #ffffff;
+        padding: 20px 25px;
+        min-height: 60vh;
+        border-radius: 1rem;
+      }
+      .name-wrapper {
+        display: flex;
+        gap: 1rem;
+      }
+      .name {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        width: 100%;
+      }
+      input,
+      textarea {
+        padding: 0.5rem 1rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 1rem;
+      }
+      .query {
+        padding: 1rem;
+        border: 1px solid black;
+        border-radius: 4px;
+      }
+      .email-wrapper,
+      .query-wrapper,
+      .message_wrapper {
+        margin-top: 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .inner_query_wrapper {
+        display: flex;
+        gap: 1rem;
+      }
+      textarea {
+        min-height: 5rem;
+      }
+      .consent_wrapper {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+      button {
+        width: 100%;
+        margin-top: 1rem;
+        padding: 0.75rem 0;
+        background-color: rgb(59, 111, 59);
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+      }
+      button:hover {
+        background-color: rgb(24, 141, 24);
+      }
+      .error {
+        border-color: #e35050;
+      }
+      .error-message {
+        color: #e35050;
+        font-size: 0.85rem;
+      }
+      .query.error {
+        border-color: #e35050;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="container">
+      <h1>Contact Us</h1>
+
+      <form id="contactform">
+        <div class="name-wrapper">
+          <div class="name">
+            <label for="fname"> First Name <span>*</span> </label>
+            <input type="text" name="fname" />
+            <div class="error-message"></div>
+          </div>
+          <div class="name">
+            <label for="lname"> Last Name <span>*</span></label>
+            <input type="text" name="lname" />
+            <div class="error-message"></div>
+          </div>
+        </div>
+
+        <div class="email-wrapper">
+          <label for="email"> Email Address <span>*</span> </label>
+          <input type="text" name="email" />
+          <div class="error-message"></div>
+        </div>
+
+        <div class="query-wrapper">
+          <p>Query Type <span>*</span></p>
+          <div class="inner_query_wrapper">
+            <div class="general-query query">
+              <input type="radio" name="query" value="general" />
+              <label> General Enquiry </label>
+            </div>
+            <div class="support-query query">
+              <input type="radio" name="query" value="support" />
+              <label>Support Request</label>
+            </div>
+          </div>
+          <div class="error-message"></div>
+        </div>
+
+        <div class="message_wrapper">
+          <label for="msg">Message <span>*</span></label>
+          <textarea name="msg" id="msg"></textarea>
+          <div class="error-message"></div>
+        </div>
+
+        <div class="consent_wrapper">
+          <input type="checkbox" name="consent" />
+          <span>I consent to being contacted by the team</span>
+        </div>
+        <div class="error-message" id="consentError"></div>
+
+        <button type="submit">Submit</button>
+      </form>
+    </section>
+
+    <script>
+      const form = document.getElementById("contactform");
+
+      const fname = form.querySelector('[name="fname"]');
+      const lname = form.querySelector('[name="lname"]');
+      const email = form.querySelector('[name="email"]');
+      const queryGroup = form.querySelector(".inner_query_wrapper");
+      const queryRadios = form.querySelectorAll('input[name="query"]');
+      const msg = form.querySelector('[name="msg"]');
+      const consent = form.querySelector('[name="consent"]');
+      const consentError = document.getElementById("consentError");
+
+      function showInputError(inputEl, message) {
+        inputEl.classList.add("error");
+        const slot = inputEl.parentElement.querySelector(".error-message");
+        if (slot) slot.textContent = message;
+      }
+
+      function showRadioGroupError(groupWrapper, message) {
+        groupWrapper
+          .querySelectorAll(".query")
+          .forEach((card) => card.classList.add("error"));
+        const slot = groupWrapper.parentElement.querySelector(".error-message");
+        if (slot) slot.textContent = message;
+      }
+
+      function clearErrors() {
+        form
+          .querySelectorAll(".error")
+          .forEach((el) => el.classList.remove("error"));
+        form
+          .querySelectorAll(".error-message")
+          .forEach((el) => (el.textContent = ""));
+      }
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        clearErrors();
+        let isValid = true;
+
+        if (!fname.value.trim()) {
+          showInputError(fname, "This field is required");
+          isValid = false;
+        }
+        if (!lname.value.trim()) {
+          showInputError(lname, "This field is required");
+          isValid = false;
+        }
+
+        const emailVal = email.value.trim();
+        const emailOk = /^[^@]+@[^@]+\.[^@]+$/.test(emailVal);
+        if (!emailVal || !emailOk) {
+          showInputError(email, "Please enter a valid email address");
+          isValid = false;
+        }
+
+        const queryChecked = Array.from(queryRadios).some(
+          (radio) => radio.checked
+        );
+        if (!queryChecked) {
+          showRadioGroupError(queryGroup, "Please select a query type");
+          isValid = false;
+        }
+
+        if (!msg.value.trim()) {
+          showInputError(msg, "This field is required");
+          isValid = false;
+        }
+
+        if (!consent.checked) {
+          consentError.textContent =
+            "To submit this form, please consent to being contacted";
+          isValid = false;
+        }
+
+        if (isValid) {
+          alert("Form submitted successfully!");
+        }
+      });
+    </script>
+  </body>
+</html>
